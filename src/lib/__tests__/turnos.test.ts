@@ -538,10 +538,11 @@ describe('calcularStatsMensuales', () => {
 })
 
 describe('calcularProyeccionAnual', () => {
-  it('proyecta el año a partir de los meses con datos', () => {
-    // Solo enero con 4 días trabajados (meses transcurridos ~1 en simulacro de año actual)
+  const year = 2026
+
+  it('proyecta el año usando los meses transcurridos de una fecha de referencia', () => {
     const turnos: TurnosData = {
-      [new Date().getFullYear()]: {
+      [year]: {
         0: {
           1: { turnos: ['dia'], tipo: 'turno' },
           2: { turnos: ['dia'], tipo: 'turno' },
@@ -550,9 +551,28 @@ describe('calcularProyeccionAnual', () => {
         },
       },
     }
-    const p = calcularProyeccionAnual(turnos, new Date().getFullYear())
-    expect(p.diasTrabajados).toBeGreaterThan(4)
-    expect(p.horas).toBeGreaterThan(48)
+    // Junio: 6 meses transcurridos => factor 2
+    const p = calcularProyeccionAnual(turnos, year, new Date(2026, 5, 15))
+    expect(p.diasTrabajados).toBe(8)
+    expect(p.horas).toBe(96)
+  })
+
+  it('no depende del mes del sistema en enero', () => {
+    const turnos: TurnosData = {
+      [year]: { 0: { 1: { turnos: ['dia'], tipo: 'turno' } } },
+    }
+    const p = calcularProyeccionAnual(turnos, year, new Date(2026, 0, 15))
+    expect(p.diasTrabajados).toBe(12)
+    expect(p.horas).toBe(144)
+  })
+
+  it('usa los 12 meses para años anteriores', () => {
+    const turnos: TurnosData = {
+      2025: { 0: { 1: { turnos: ['dia'], tipo: 'turno' } } },
+    }
+    const p = calcularProyeccionAnual(turnos, 2025, new Date(2026, 11, 8))
+    expect(p.diasTrabajados).toBe(1)
+    expect(p.horas).toBe(12)
   })
 })
 
