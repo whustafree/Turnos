@@ -410,11 +410,18 @@ export interface ProyeccionAnual {
   horas: number
 }
 
-export function calcularProyeccionAnual(turnos: TurnosData, year: number): ProyeccionAnual {
+export function calcularProyeccionAnual(
+  turnos: TurnosData,
+  year: number,
+  referenceDate: Date = new Date(),
+): ProyeccionAnual {
   const meses = calcularStatsMensuales(turnos, year)
-  const avanzados = new Date()
   const mesesTranscurridos =
-    year < avanzados.getFullYear() ? 12 : year === avanzados.getFullYear() ? avanzados.getMonth() : 0
+    year < referenceDate.getFullYear()
+      ? 12
+      : year === referenceDate.getFullYear()
+        ? referenceDate.getMonth() + 1
+        : 0
 
   const trabajados = meses.reduce((acc, s) => acc + s.diasTrabajados, 0)
   const horas = meses.reduce((acc, s) => acc + s.horas, 0)
