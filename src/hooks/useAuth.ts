@@ -46,7 +46,7 @@ export function useAuth() {
     // redirectTo a la raíz: los tokens de recuperación viajan en el hash de la URL,
     // así que no hacen falta rutas extra en la SPA.
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: 'https://turnos-chile.vercel.app/',
+      redirectTo: import.meta.env.VITE_SITE_URL || `${window.location.origin}/`,
     })
     if (error) throw error
   }, [])

@@ -23,7 +23,9 @@ function mensajeError(e: unknown): string {
   if (msg.includes('rate limit') || msg.includes('too many requests')) {
     return 'Demasiados intentos. Espera unos minutos antes de volver a intentar.'
   }
-  return message || 'Error. Intenta de nuevo.'
+  // No exponer mensajes internos del proveedor en la UI; detalle solo en consola.
+  if (message) console.error('Error de autenticación:', message)
+  return 'No se pudo completar la operación. Intenta de nuevo.'
 }
 
 function ErrorBox({ msg }: { msg: string | null }) {

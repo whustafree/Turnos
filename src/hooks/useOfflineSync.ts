@@ -16,6 +16,9 @@ export function getPendingOps(): PendingOperation[] {
     const data = localStorage.getItem(PENDING_KEY)
     return data ? JSON.parse(data) : []
   } catch {
+    // Una cola corrupta bloquearía la sincronización para siempre.
+    console.warn('Cola de sincronización corrupta; se descarta.')
+    localStorage.removeItem(PENDING_KEY)
     return []
   }
 }

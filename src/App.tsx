@@ -160,7 +160,7 @@ export default function App() {
         return { at, body: r.cuerpo }
       })
       .filter((it) => it.at.getTime() > Date.now())
-    // Programa el próximo turno y el feriado más cercano (fechas futuras)
+    // Programa los dos próximos recordatorios (ya ordenados por fecha)
     void scheduleSmartReminders(items.slice(0, 2))
   }, [turnos, perfil.patronActual, perfil.mesesBorrados])
 

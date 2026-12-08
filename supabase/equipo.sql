@@ -55,6 +55,15 @@ as $$
   );
 $$;
 
+-- Estas funciones SECURITY DEFINER no deben ser ejecutables por anon/public:
+-- permitirían sondear pertenencia y propiedad de terceros.
+revoke execute on function public.es_owner_equipo(uuid, uuid) from public, anon;
+revoke execute on function public.es_miembro_equipo(uuid, uuid) from public, anon;
+revoke execute on function public.comparten_equipo(uuid, uuid) from public, anon;
+grant execute on function public.es_owner_equipo(uuid, uuid) to authenticated;
+grant execute on function public.es_miembro_equipo(uuid, uuid) to authenticated;
+grant execute on function public.comparten_equipo(uuid, uuid) to authenticated;
+
 -- El dueño lee/actualiza/borra su equipo
 drop policy if exists "owner gestiona equipos" on public.equipos;
 create policy "owner gestiona equipos"

@@ -64,11 +64,13 @@ export function useUpdateCheck() {
     setStatus((s) => ({ ...s, checking: true }))
 
     let current = '0.0'
+    let currentOk = false
     try {
       const localRes = await fetch('version.json', { cache: 'no-store' })
       if (localRes.ok) {
         const local = await localRes.json()
         current = local.version || '0.0'
+        currentOk = Boolean(local.version)
       }
     } catch {
       /* versión local no disponible */
@@ -97,14 +99,14 @@ export function useUpdateCheck() {
           writeCache(latest)
         }
       }
-      downloadUrl = `https://github.com/whustafree/Turnos/releases/download/apk-latest/TurnosApp-Debug.apk`
+      downloadUrl = `https://github.com/whustafree/Turnos/releases/download/apk-latest/TurnosApp-Release.apk`
     } catch {
       /* sin conexión o sin release aún */
     }
 
     setStatus({
       checking: false,
-      available: isNative() && latest !== '' && compareVersions(latest, current) > 0,
+      available: isNative() && currentOk && latest !== '' && compareVersions(latest, current) > 0,
       current,
       latest,
       downloadUrl,

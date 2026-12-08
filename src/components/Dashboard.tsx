@@ -43,27 +43,33 @@ export default function Dashboard({ stats, userName, userCargo, userEmpresa, onO
   const vacRestantes = Math.max(0, stats.vacacionesTotal - stats.vacacionesUsadas)
 
   // ─── Export handlers ───
-  const handleExportJSON = () => {
-    const json = exportarJSON(turnos, profile)
-    const blob = new Blob([json], { type: 'application/json' })
+  const descargarBlob = (blob: Blob, nombre: string) => {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `turnos-backup-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = nombre
+    document.body.appendChild(a)
     a.click()
-    URL.revokeObjectURL(url)
+    a.remove()
+    // Revocar enseguida puede cancelar la descarga en algunos navegadores.
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  const handleExportJSON = () => {
+    const json = exportarJSON(turnos, profile)
+    descargarBlob(
+      new Blob([json], { type: 'application/json' }),
+      `turnos-backup-${new Date().toISOString().slice(0, 10)}.json`
+    )
   }
 
   const handleExportCSV = () => {
     const year = new Date().getFullYear()
     const csv = exportarCSV(turnos, year)
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `turnos-${year}.csv`
-    a.click()
-    URL.revokeObjectURL(url)
+    descargarBlob(
+      new Blob([csv], { type: 'text/csv;charset=utf-8;' }),
+      `turnos-${year}.csv`
+    )
   }
 
   const handleImport = () => {

@@ -55,6 +55,8 @@ android {
         // Firma estable también para debug: así las actualizaciones (misma firma)
         // se instalan encima de la versión anterior sin desinstalar.
         debug {
+            // Nunca publicar un APK depurable: expondría WebStorage con la sesión.
+            debuggable false
             if (hasKeystore) {
                 signingConfig signingConfigs.release
             }

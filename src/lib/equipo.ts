@@ -142,10 +142,11 @@ export async function obtenerVirtuales(equipoId: string): Promise<MiembroVirtual
   } catch (e: any) {
     const msg = (e?.message || '').toLowerCase()
     const noTabla = msg.includes('does not exist') || msg.includes('relation') || msg.includes('42p01')
-    if (noTabla) {
-      // Todavía no se ejecutó supabase/virtuales.sql
-      return []
+    if (!noTabla) {
+      // No silenciar errores reales de red/permisos.
+      console.error('Error al obtener miembros virtuales:', e)
     }
+    // Si no se ejecutó supabase/virtuales.sql, simplemente no hay virtuales.
     return []
   }
 }

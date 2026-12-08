@@ -157,7 +157,7 @@ jobs:
         if: github.event_name == 'push'
         run: |
           mkdir -p release-assets
-          cp android/app/build/outputs/apk/debug/app-debug.apk release-assets/TurnosApp-Debug.apk || true
+          # Solo se publica el APK de release: el debug no debe distribuirse.
           cp android/app/build/outputs/apk/release/app-release.apk release-assets/TurnosApp-Release.apk || true
           cp android/app/build/outputs/bundle/release/app-release.aab release-assets/TurnosApp-Release.aab || true
           cp public/version.json release-assets/version.json || true
@@ -172,8 +172,7 @@ jobs:
             Última versión generada automáticamente desde `main`.
 
             **Descargas:**
-            - **`TurnosApp-Debug.apk`** — para instalar y probar en el teléfono
-            - `TurnosApp-Release.apk` — firmada (si está configurado el keystore)
+            - **`TurnosApp-Release.apk`** — firmada, única versión soportada
             - `TurnosApp-Release.aab` — para Google Play Store (si está configurado el keystore)
 
             > En Android permite "instalar desde orígenes desconocidos". Este archivo se
