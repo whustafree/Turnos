@@ -100,7 +100,7 @@ export default function Dashboard({ stats, userName, userCargo, userEmpresa, onO
       <div
         className="absolute top-0 right-0 w-32 h-32 rounded-bl-full pointer-events-none"
         style={{
-          backgroundColor: 'rgba(37, 99, 235, 0.05)',
+          backgroundColor: 'var(--accent-soft)',
         }}
       />
 
@@ -125,37 +125,37 @@ export default function Dashboard({ stats, userName, userCargo, userEmpresa, onO
         <div className="grid grid-cols-2 gap-3 mt-3">
           {/* Admin Card */}
           <div className="p-3 rounded-xl border" style={{
-            backgroundColor: 'rgba(37, 99, 235, 0.05)',
-            borderColor: 'rgba(37, 99, 235, 0.2)',
+            backgroundColor: 'var(--accent-soft)',
+            borderColor: 'var(--accent-border)',
           }}>
             <div className="flex justify-between items-center mb-1">
-              <span className="text-[10px] font-bold uppercase" style={{ color: '#1e40af' }}>
+              <span className="text-[10px] font-bold uppercase" style={{ color: 'var(--accent-label)' }}>
                 ADMIN
               </span>
             </div>
-            <div className="text-xl font-bold" style={{ color: '#1d4ed8' }}>
+            <div className="text-xl font-bold" style={{ color: 'var(--accent-strong)' }}>
               {stats.adminUsados}
               <span className="text-sm font-normal">/{stats.adminTotal}</span>
             </div>
-            <div className="text-[9px] font-semibold" style={{ color: adminRestantes > 0 ? '#22c55e' : '#ef4444' }}>
+            <div className="text-[9px] font-semibold" style={{ color: adminRestantes > 0 ? 'var(--success-text)' : 'var(--danger-text)' }}>
               {adminRestantes > 0 ? `${adminRestantes} disponibles` : 'Sin disponibles'}
             </div>
-            <div className="w-full h-1.5 rounded-full mt-1" style={{ backgroundColor: 'rgba(37, 99, 235, 0.2)' }}>
-              <div className="bg-blue-600 h-full rounded-full" style={{ width: `${adminPercent}%` }} />
+            <div className="w-full h-1.5 rounded-full mt-1" style={{ backgroundColor: 'var(--accent-track)' }}>
+              <div className="h-full rounded-full" style={{ width: `${adminPercent}%`, backgroundColor: 'var(--accent)' }} />
             </div>
           </div>
 
           {/* Vacaciones Card */}
           <div className="p-3 rounded-xl border" style={{
-            backgroundColor: 'rgba(234, 179, 8, 0.05)',
-            borderColor: 'rgba(234, 179, 8, 0.2)',
+            backgroundColor: 'var(--warn-soft)',
+            borderColor: 'var(--warn-border)',
           }}>
             <div className="flex justify-between items-center mb-1">
-              <span className="text-[10px] font-bold uppercase" style={{ color: '#a16207' }}>
+              <span className="text-[10px] font-bold uppercase" style={{ color: 'var(--warn-label)' }}>
                 VACACIONES
               </span>
             </div>
-            <div className="text-xl font-bold" style={{ color: '#ca8a04' }}>
+            <div className="text-xl font-bold" style={{ color: 'var(--warn)' }}>
               {stats.vacacionesUsadas}
               <span className="text-sm font-normal">/{stats.vacacionesTotal}</span>
             </div>
@@ -165,16 +165,16 @@ export default function Dashboard({ stats, userName, userCargo, userEmpresa, onO
                 {stats.vacacionesLey} Ley + {stats.vacacionesSindicato} Sind.
               </span>
             </div>
-            <div className="text-[9px] font-semibold" style={{ color: vacRestantes > 0 ? '#22c55e' : '#ef4444' }}>
+            <div className="text-[9px] font-semibold" style={{ color: vacRestantes > 0 ? 'var(--success-text)' : 'var(--danger-text)' }}>
               {vacRestantes > 0 ? `${vacRestantes} restantes` : 'Sin disponibles'}
             </div>
             {vacRestantes > 0 && (
-              <div className="text-[8px] mt-0.5" style={{ color: '#d97706' }}>
+              <div className="text-[8px] mt-0.5" style={{ color: 'var(--warn-label)' }}>
                 ⏳ Proyección: vencen el 31 dic — planifícalas
               </div>
             )}
-            <div className="w-full h-1.5 rounded-full mt-1" style={{ backgroundColor: 'rgba(234, 179, 8, 0.2)' }}>
-              <div className="bg-yellow-500 h-full rounded-full" style={{ width: `${vacPercent}%` }} />
+            <div className="w-full h-1.5 rounded-full mt-1" style={{ backgroundColor: 'var(--warn-track)' }}>
+              <div className="h-full rounded-full" style={{ width: `${vacPercent}%`, backgroundColor: 'var(--warn)' }} />
             </div>
           </div>
         </div>
@@ -185,9 +185,9 @@ export default function Dashboard({ stats, userName, userCargo, userEmpresa, onO
             onClick={onGoCalendar}
             className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[10px] font-bold transition"
             style={{
-              backgroundColor: 'rgba(16, 185, 129, 0.1)',
-              color: '#059669',
-              border: '1px solid rgba(16, 185, 129, 0.2)',
+              backgroundColor: 'var(--ok-soft)',
+              color: 'var(--ok)',
+              border: `1px solid var(--ok-border)`,
             }}
           >
             <CalendarDays className="w-3 h-3" />
@@ -197,9 +197,9 @@ export default function Dashboard({ stats, userName, userCargo, userEmpresa, onO
             onClick={handleExportJSON}
             className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[10px] font-bold transition"
             style={{
-              backgroundColor: 'rgba(16, 185, 129, 0.1)',
-              color: '#059669',
-              border: '1px solid rgba(16, 185, 129, 0.2)',
+              backgroundColor: 'var(--ok-soft)',
+              color: 'var(--ok)',
+              border: `1px solid var(--ok-border)`,
             }}
           >
             <Download className="w-3 h-3" />
@@ -209,9 +209,9 @@ export default function Dashboard({ stats, userName, userCargo, userEmpresa, onO
             onClick={handleExportCSV}
             className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[10px] font-bold transition"
             style={{
-              backgroundColor: 'rgba(59, 130, 246, 0.1)',
-              color: '#2563eb',
-              border: '1px solid rgba(59, 130, 246, 0.2)',
+              backgroundColor: 'var(--info-soft)',
+              color: 'var(--info)',
+              border: '1px solid var(--info-border)',
             }}
           >
             <Download className="w-3 h-3" />
@@ -221,9 +221,9 @@ export default function Dashboard({ stats, userName, userCargo, userEmpresa, onO
             onClick={handleImport}
             className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[10px] font-bold transition"
             style={{
-              backgroundColor: 'rgba(139, 92, 246, 0.1)',
-              color: '#7c3aed',
-              border: '1px solid rgba(139, 92, 246, 0.2)',
+              backgroundColor: 'var(--purple-soft)',
+              color: 'var(--purple)',
+              border: '1px solid var(--purple-border)',
             }}
           >
             <Upload className="w-3 h-3" />
@@ -234,9 +234,9 @@ export default function Dashboard({ stats, userName, userCargo, userEmpresa, onO
         {/* ═══ ESTADÍSTICAS ANUALES ═══ */}
         <div className="grid grid-cols-4 gap-2 mt-3">
           {[
-            { label: 'DÍAS', value: anual.dias, color: '#059669' },
-            { label: 'NOCHES', value: anual.noches, color: '#4338ca' },
-            { label: 'EXTRAS', value: anual.extrasDia + anual.extrasNoche, color: '#d97706' },
+            { label: 'DÍAS', value: anual.dias, color: 'var(--ok)' },
+            { label: 'NOCHES', value: anual.noches, color: 'var(--noche)' },
+            { label: 'EXTRAS', value: anual.extrasDia + anual.extrasNoche, color: 'var(--warn)' },
             { label: 'TOTAL', value: anual.diasTrabajados, color: 'var(--text-main)' },
           ].map((c) => (
             <div key={c.label} className="p-2 rounded-xl border text-center" style={{ borderColor: 'var(--border-color)' }}>
@@ -284,9 +284,9 @@ export default function Dashboard({ stats, userName, userCargo, userEmpresa, onO
                     {MESES_CORTOS[s.mes]}
                   </div>
                   <div className="flex items-center justify-center gap-1 font-bold text-sm" style={{ color: 'var(--text-main)' }}>
-                    <span className="text-[10px]" style={{ color: '#059669' }}>{s.dias}D</span>
-                    <span className="text-[10px]" style={{ color: '#4338ca' }}>{s.noches}N</span>
-                    <span className="text-[10px]" style={{ color: '#7c3aed' }}>{s.mixtos}DN</span>
+                    <span className="text-[10px]" style={{ color: 'var(--ok)' }}>{s.dias}D</span>
+                    <span className="text-[10px]" style={{ color: 'var(--noche)' }}>{s.noches}N</span>
+                    <span className="text-[10px]" style={{ color: 'var(--purple)' }}>{s.mixtos}DN</span>
                   </div>
                   <div className="text-[8px]" style={{ color: 'var(--text-muted)' }}>
                     {s.diasTrabajados} días · {s.horas} hs
