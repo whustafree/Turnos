@@ -96,7 +96,12 @@ export function useCalendar(userId: string | undefined) {
   const [showProfileModal, setShowProfileModal] = useState(false)
   const [syncError, setSyncError] = useState<string | null>(null)
   const localDirtyRef = useRef(false)
+  const turnosRef = useRef(turnos)
+  const perfilRef = useRef(perfil)
   const { isOnline, queueSync } = useOfflineSync(userId)
+
+  useEffect(() => { turnosRef.current = turnos }, [turnos])
+  useEffect(() => { perfilRef.current = perfil }, [perfil])
 
   useEffect(() => {
     const local = loadLocalData()
@@ -170,10 +175,25 @@ export function useCalendar(userId: string | undefined) {
     [userId, queueSync]
   )
 
+  // Aplica una mutación de forma pura: calcula el estado siguiente FUERA del
+  // updater y persiste una sola vez. Evita los dobles upsert/queueSync que
+  // StrictMode provoca cuando persist() se llama dentro de setTurnos/setPerfil.
+  const commitData = useCallback(
+    (update: (t: TurnosData, p: PerfilData) => { turnos: TurnosData; perfil: PerfilData }) => {
+      const next = update(turnosRef.current, perfilRef.current)
+      turnosRef.current = next.turnos
+      perfilRef.current = next.perfil
+      setTurnos(next.turnos)
+      setPerfil(next.perfil)
+      persist(next.turnos, next.perfil)
+    },
+    [persist]
+  )
+
   const addTurno = useCallback(
     (year: number, month: number, day: number, tipo: TurnoTipo) => {
-      setTurnos((prev) => {
-        const newTurnos = structuredClone(prev)
+      commitData((t, p) => {
+        const newTurnos = structuredClone(t)
         if (!newTurnos[year]) newTurnos[year] = {}
         if (!newTurnos[year][month]) newTurnos[year][month] = {}
         const existing = newTurnos[year][month][day]
@@ -181,17 +201,16 @@ export function useCalendar(userId: string | undefined) {
         if (existing?.tipo === 'turno') current = existing.turnos
         if (!current.includes(tipo)) current.push(tipo)
         newTurnos[year][month][day] = { turnos: current, tipo: 'turno' }
-        persist(newTurnos, perfil)
-        return newTurnos
+        return { turnos: newTurnos, perfil: p }
       })
     },
-    [persist, perfil]
+    [commitData]
   )
 
   const marcarAdmin = useCallback(
     (year: number, month: number, day: number) => {
-      setTurnos((prev) => {
-        const newTurnos = structuredClone(prev)
+      commitData((t, p) => {
+        const newTurnos = structuredClone(t)
         if (!newTurnos[year]) newTurnos[year] = {}
         if (!newTurnos[year][month]) newTurnos[year][month] = {}
         newTurnos[year][month][day] = {
@@ -200,62 +219,59 @@ export function useCalendar(userId: string | undefined) {
           estado: 'aprobado',
           locked: true,
         }
-        persist(newTurnos, perfil)
-        return newTurnos
+        return { turnos: newTurnos, perfil: p }
       })
     },
-    [persist, perfil]
+    [commitData]
   )
 
   const removeTurno = useCallback(
     (year: number, month: number, day: number) => {
-      setTurnos((prev) => {
-        const newTurnos = structuredClone(prev)
+      commitData((t, p) => {
+        const newTurnos = structuredClone(t)
         if (newTurnos[year]?.[month]?.[day]) {
           delete newTurnos[year][month][day]
         }
-        persist(newTurnos, perfil)
-        return newTurnos
+        return { turnos: newTurnos, perfil: p }
       })
     },
-    [persist, perfil]
+    [commitData]
   )
 
   const clearMonth = useCallback(
     (year: number, month: number) => {
-      const key = `${year}-${month}`
-      const newPerfil: PerfilData = {
-        ...perfil,
-        mesesBorrados: perfil.mesesBorrados?.includes(key)
-          ? perfil.mesesBorrados
-          : [...(perfil.mesesBorrados || []), key],
-      }
-      setPerfil(newPerfil)
-      setTurnos((prev) => {
-        const newTurnos = structuredClone(prev)
+      commitData((t, p) => {
+        const newTurnos = structuredClone(t)
         if (newTurnos[year]) {
           delete newTurnos[year][month]
         }
-        persist(newTurnos, newPerfil)
-        return newTurnos
+        const key = `${year}-${month}`
+        return {
+          turnos: newTurnos,
+          perfil: {
+            ...p,
+            mesesBorrados: p.mesesBorrados?.includes(key)
+              ? p.mesesBorrados
+              : [...(p.mesesBorrados || []), key],
+          },
+        }
       })
     },
-    [persist, perfil]
+    [commitData]
   )
 
   const clearAll = useCallback(() => {
-    const empty: TurnosData = {}
-    // '*' marca todos los meses como borrados para que el patrón no los repinte
-    const newPerfil: PerfilData = { ...perfil, mesesBorrados: ['*'] }
-    setPerfil(newPerfil)
-    setTurnos(empty)
-    persist(empty, newPerfil)
-  }, [persist, perfil])
+    commitData(() => ({
+      turnos: {},
+      // '*' marca todos los meses como borrados para que el patrón no los repinte
+      perfil: { ...perfilRef.current, mesesBorrados: ['*'] },
+    }))
+  }, [commitData])
 
   const saveVacaciones = useCallback(
     (startDate: Date, endDate: Date, aprobado: boolean) => {
-      setTurnos((prev) => {
-        const newTurnos = structuredClone(prev)
+      commitData((t, p) => {
+        const newTurnos = structuredClone(t)
         const loop = new Date(startDate)
         while (loop <= endDate) {
           const cy = loop.getFullYear()
@@ -271,11 +287,10 @@ export function useCalendar(userId: string | undefined) {
           }
           loop.setDate(loop.getDate() + 1)
         }
-        persist(newTurnos, perfil)
-        return newTurnos
+        return { turnos: newTurnos, perfil: p }
       })
     },
-    [persist, perfil]
+    [commitData]
   )
 
   const eliminarPeriodo = useCallback(
@@ -284,14 +299,14 @@ export function useCalendar(userId: string | undefined) {
       const [yf, mf, df] = finStr.split('-').map(Number)
       const start = new Date(yi, mi - 1, di)
       const end = new Date(yf, mf - 1, df)
-      setTurnos((prev) => {
-        const newTurnos = structuredClone(prev)
+      commitData((t, p) => {
+        const newTurnos = structuredClone(t)
         const loop = new Date(start)
         while (loop <= end) {
           const cy = loop.getFullYear()
           const cm = loop.getMonth()
           const cd = loop.getDate()
-          const turnoOriginal = calcularTurnoOriginal(loop, perfil.patronActual)
+          const turnoOriginal = calcularTurnoOriginal(loop, p.patronActual)
           if (turnoOriginal) {
             if (!newTurnos[cy]) newTurnos[cy] = {}
             if (!newTurnos[cy][cm]) newTurnos[cy][cm] = {}
@@ -301,111 +316,103 @@ export function useCalendar(userId: string | undefined) {
           }
           loop.setDate(loop.getDate() + 1)
         }
-        persist(newTurnos, perfil)
-        return newTurnos
+        return { turnos: newTurnos, perfil: p }
       })
     },
-    [persist, perfil]
+    [commitData]
   )
 
   const applyCiclo = useCallback(
     (fechaInicio: string, cicloId: string, year: number, month: number) => {
-      const newPatron: PatronCiclo = { fechaInicio, cicloId }
-      // Guarda el ciclo en la lista de patrones (multiples ciclos activos)
-      const existe = (perfil.patrones || []).some(
-        (p) => p.fechaInicio === fechaInicio && p.cicloId === cicloId
-      )
-      const patrones = existe
-        ? perfil.patrones
-        : [...(perfil.patrones || []), newPatron]
-      // Al regenerar un mes, el patrón vuelve a mostrarse ahí (se quita '*' y el mes concreto)
-      const newPerfil: PerfilData = {
-        ...perfil,
-        patronActual: newPatron,
-        patrones,
-        mesesBorrados: (perfil.mesesBorrados || []).filter(
-          (k) => k !== '*' && k !== `${year}-${month}`
-        ),
-      }
-      setPerfil(newPerfil)
-      setTurnos((prev) => {
-        const newTurnos = aplicarCiclo(prev, year, month, newPatron)
-        persist(newTurnos, newPerfil)
-        return newTurnos
+      commitData((t, p) => {
+        const newPatron: PatronCiclo = { fechaInicio, cicloId }
+        // Guarda el ciclo en la lista de patrones (múltiples ciclos activos)
+        const existe = (p.patrones || []).some(
+          (item) => item.fechaInicio === fechaInicio && item.cicloId === cicloId
+        )
+        const patrones = existe
+          ? p.patrones
+          : [...(p.patrones || []), newPatron]
+        // Al regenerar un mes, el patrón vuelve a mostrarse ahí
+        return {
+          turnos: aplicarCiclo(t, year, month, newPatron),
+          perfil: {
+            ...p,
+            patronActual: newPatron,
+            patrones,
+            mesesBorrados: (p.mesesBorrados || []).filter(
+              (k) => k !== '*' && k !== `${year}-${month}`
+            ),
+          },
+        }
       })
     },
-    [persist, perfil]
+    [commitData]
   )
 
   const switchPatron = useCallback(
     (patron: PatronCiclo) => {
-      const newPerfil: PerfilData = { ...perfil, patronActual: patron }
-      setPerfil(newPerfil)
-      persist(turnos, newPerfil)
+      commitData((t, p) => ({ turnos: t, perfil: { ...p, patronActual: patron } }))
     },
-    [persist, perfil, turnos]
+    [commitData]
   )
 
   const eliminarPatron = useCallback(
     (patron: PatronCiclo) => {
-      const patrones = (perfil.patrones || []).filter(
-        (p) => !(p.fechaInicio === patron.fechaInicio && p.cicloId === patron.cicloId)
-      )
-      const esActivo =
-        perfil.patronActual &&
-        perfil.patronActual.fechaInicio === patron.fechaInicio &&
-        perfil.patronActual.cicloId === patron.cicloId
-      const newPerfil: PerfilData = {
-        ...perfil,
-        patrones,
-        patronActual: esActivo ? (patrones[0] ?? null) : perfil.patronActual,
-      }
-      setPerfil(newPerfil)
-      persist(turnos, newPerfil)
+      commitData((t, p) => {
+        const patrones = (p.patrones || []).filter(
+          (item) => !(item.fechaInicio === patron.fechaInicio && item.cicloId === patron.cicloId)
+        )
+        const esActivo =
+          p.patronActual &&
+          p.patronActual.fechaInicio === patron.fechaInicio &&
+          p.patronActual.cicloId === patron.cicloId
+        return {
+          turnos: t,
+          perfil: {
+            ...p,
+            patrones,
+            patronActual: esActivo ? (patrones[0] ?? null) : p.patronActual,
+          },
+        }
+      })
     },
-    [persist, perfil, turnos]
+    [commitData]
   )
 
   const saveProfile = useCallback(
     (data: Partial<PerfilData>) => {
-      setPerfil((prev) => {
-        const newPerfil = { ...prev, ...data }
-        persist(turnos, newPerfil)
-        return newPerfil
-      })
+      commitData((t, p) => ({ turnos: t, perfil: { ...p, ...data } }))
     },
-    [persist, turnos]
+    [commitData]
   )
 
   const saveCustomCiclo = useCallback(
     (id: string, ciclo: CicloPersonalizado) => {
-      setPerfil((prev) => {
-        const customCiclos = { ...(prev.customCiclos || {}), [id]: ciclo }
-        const newPerfil = { ...prev, customCiclos }
-        persist(turnos, newPerfil)
-        return newPerfil
-      })
+      commitData((t, p) => ({
+        turnos: t,
+        perfil: { ...p, customCiclos: { ...(p.customCiclos || {}), [id]: ciclo } },
+      }))
     },
-    [persist, turnos]
+    [commitData]
   )
 
   const deleteCustomCiclo = useCallback(
     (id: string) => {
-      setPerfil((prev) => {
-        const customCiclos = { ...(prev.customCiclos || {}) }
+      commitData((t, p) => {
+        const customCiclos = { ...(p.customCiclos || {}) }
         delete customCiclos[id]
-        const newPerfil = { ...prev, customCiclos }
+        const newPerfil = { ...p, customCiclos }
         // Si el ciclo eliminado era el activo, pasar a otro
-        if (prev.patronActual?.cicloId === id) {
-          const remanente = (prev.patrones || []).filter((p) => p.cicloId !== id)
+        if (p.patronActual?.cicloId === id) {
+          const remanente = (p.patrones || []).filter((item) => item.cicloId !== id)
           newPerfil.patronActual = remanente[0] ?? null
           newPerfil.patrones = remanente
         }
-        persist(turnos, newPerfil)
-        return newPerfil
+        return { turnos: t, perfil: newPerfil }
       })
     },
-    [persist, turnos]
+    [commitData]
   )
 
   const openDay = useCallback(
