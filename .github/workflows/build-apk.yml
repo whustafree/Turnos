@@ -69,7 +69,7 @@ jobs:
       - name: Write version.json
         shell: bash
         run: |
-          echo "{\"version\":\"$VERSION_NAME\",\"downloadUrl\":\"https://github.com/whustafree/Turnos/releases/download/apk-latest/TurnosApp-Debug.apk\"}" > public/version.json
+          echo "{\"version\":\"$VERSION_NAME\",\"downloadUrl\":\"https://github.com/whustafree/Turnos/releases/download/apk-latest/TurnosApp-Release.apk\"}" > public/version.json
           echo "version.json -> $(cat public/version.json)"
 
       # ─── Build web app ───
