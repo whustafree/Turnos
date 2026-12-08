@@ -17,8 +17,8 @@ export default function UpdatePasswordPage({ onDone, onError }: UpdatePasswordPa
 
   const handleSubmit = async () => {
     setError(null)
-    if (password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres')
+    if (password.length < 12) {
+      setError('La contraseña debe tener al menos 12 caracteres')
       return
     }
     if (password !== confirm) {
@@ -83,7 +83,7 @@ export default function UpdatePasswordPage({ onDone, onError }: UpdatePasswordPa
 
         <input
           type="password"
-          placeholder="Contraseña nueva (mín. 6 caracteres)"
+          placeholder="Contraseña nueva (mín. 12 caracteres)"
           value={password}
           onChange={(e) => { setPassword(e.target.value); setError(null) }}
           className="w-full p-4 mb-3 rounded-xl text-lg outline-none"

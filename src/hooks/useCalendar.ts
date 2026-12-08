@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import {
   saveLocalData,
@@ -95,6 +95,7 @@ export function useCalendar(userId: string | undefined) {
   const [showTurnoModal, setShowTurnoModal] = useState(false)
   const [showProfileModal, setShowProfileModal] = useState(false)
   const [syncError, setSyncError] = useState<string | null>(null)
+  const localDirtyRef = useRef(false)
   const { isOnline, queueSync } = useOfflineSync(userId)
 
   useEffect(() => {
@@ -122,7 +123,12 @@ export function useCalendar(userId: string | undefined) {
       .eq('user_id', userId)
       .maybeSingle()
       .then(({ data, error }) => {
-        if (error) return
+        if (error) {
+          setSyncError('No se pudo cargar desde la nube. Se mantienen tus datos locales.')
+          return
+        }
+        // El usuario pudo editar mientras llegaba la respuesta: no sobrescribir.
+        if (localDirtyRef.current || getPendingOps().length > 0) return
         if (data) {
           const raw = data.datos_turnos as Record<string, Record<string, Record<string, any>>>
           setTurnos(normalizarDatosTurnos(raw) || {})
@@ -136,6 +142,7 @@ export function useCalendar(userId: string | undefined) {
 
   const persist = useCallback(
     (newTurnos: TurnosData, newPerfil: PerfilData) => {
+      localDirtyRef.current = true
       saveLocalData(newTurnos, newPerfil)
       if (userId) {
         if (navigator.onLine) {

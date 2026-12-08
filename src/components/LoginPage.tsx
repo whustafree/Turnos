@@ -64,9 +64,9 @@ export default function LoginPage({ onError }: LoginPageProps) {
   const handleSignUp = async () => {
     setLoginError(null)
     if (!email || !password) return
-    if (password.length < 6) {
-      setLoginError('La contraseña debe tener al menos 6 caracteres')
-      onError('La contraseña debe tener al menos 6 caracteres')
+    if (password.length < 12) {
+      setLoginError('La contraseña debe tener al menos 12 caracteres')
+      onError('La contraseña debe tener al menos 12 caracteres')
       return
     }
     setLoading(true)
@@ -211,7 +211,7 @@ export default function LoginPage({ onError }: LoginPageProps) {
           />
           <input
             type="password"
-            placeholder="Contraseña (mín. 6 caracteres)"
+            placeholder="Contraseña (mín. 12 caracteres)"
             value={password}
             onChange={(e) => { setPassword(e.target.value); setLoginError(null) }}
             onKeyDown={(e) => e.key === 'Enter' && handleSignUp()}

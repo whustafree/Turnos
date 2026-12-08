@@ -133,8 +133,8 @@ export default function EquipoTab() {
   }
 
   const handleCrearCuenta = async () => {
-    if (!nombre.trim() || !email.trim() || password.length < 6) {
-      setMsg('Completa nombre, correo y contraseña (mínimo 6 caracteres)')
+    if (!nombre.trim() || !email.trim() || password.length < 12) {
+      setMsg('Completa nombre, correo y contraseña (mínimo 12 caracteres)')
       return
     }
     if (!equipoId) return
@@ -167,8 +167,8 @@ export default function EquipoTab() {
 
   const handleCambiarPassword = async () => {
     if (!passModal) return
-    if (nuevaPass.length < 6) {
-      setMsg('La contraseña debe tener al menos 6 caracteres')
+    if (nuevaPass.length < 12) {
+      setMsg('La contraseña debe tener al menos 12 caracteres')
       return
     }
     const r = await cambiarPasswordMiembro(passModal.userId, nuevaPass)
@@ -762,7 +762,7 @@ export default function EquipoTab() {
             </p>
             <input
               type="password"
-              placeholder="Nueva contraseña (mín. 6 caracteres)"
+              placeholder="Nueva contraseña (mín. 12 caracteres)"
               value={nuevaPass}
               onChange={(e) => setNuevaPass(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleCambiarPassword()}

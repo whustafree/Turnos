@@ -116,10 +116,16 @@ export function diasSinNadie(planilla: PlanillaMes): number[] {
 }
 
 // Exporta la planilla a CSV (compatible Excel). Usa ; como separador.
+function celdaCSV(valor: unknown): string {
+  const texto = String(valor ?? '')
+  const seguro = /^[=+\-@]/.test(texto) ? `'${texto}` : texto
+  return /[;"\r\n]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro
+}
+
 export function planillaACSV(planilla: PlanillaMes): string {
   const headers = ['Trabajador', ...Array.from({ length: planilla.totalDias }, (_, i) => i + 1)]
   const filas = planilla.filas.map((f) => [f.nombre, ...f.celdas.map((c) => c || '')])
-  return [headers, ...filas].map((r) => r.join(';')).join('\r\n')
+  return [headers, ...filas].map((r) => r.map(celdaCSV).join(';')).join('\r\n')
 }
 
 // Descarga la planilla como archivo .csv en el navegador.

@@ -13,6 +13,7 @@ import {
   aplicarCiclo,
   obtenerDia,
   normalizarPerfil,
+  exportarCSV,
   generarRecordatorios,
   obtenerAvisoHoy,
 } from '../turnos'
@@ -655,5 +656,16 @@ describe('obtenerAvisoHoy', () => {
     const aviso = obtenerAvisoHoy({}, null, [])
     expect(typeof aviso.texto).toBe('string')
     expect(typeof aviso.esTurno).toBe('boolean')
+  })
+})
+
+describe('exportarCSV', () => {
+  it('neutraliza fórmulas y escapa comillas en el detalle', () => {
+    const turnos = {
+      2025: { 0: { 1: { turnos: ['=SUM(A1:A2)', 'dia"extra'], tipo: 'turno', estado: '@cmd' } } },
+    } as unknown as TurnosData
+    const csv = exportarCSV(turnos, 2025)
+    expect(csv).toContain(`"'=SUM(A1:A2) | dia""extra"`)
+    expect(csv).toContain(`"'@cmd"`)
   })
 })

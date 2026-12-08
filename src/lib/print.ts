@@ -15,6 +15,12 @@ const CELDA_COLOR: Record<string, string> = {
   AD: '#2563eb',
 }
 
+// Escapa datos de usuario antes de interpolarlos en el HTML de impresión nativa.
+const esc = (value: string): string =>
+  String(value).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[c] as string)
+
 const BASE_CSS = `
   * { box-sizing: border-box; }
   body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #111827; margin: 0; padding: 16px; }
@@ -97,7 +103,7 @@ function buildCalendarioHtml({ year, month, nombre, cargo, empresa }: PrintOptio
   <div class="header">
     <h1>Calendario de Turnos</h1>
     <h2>${MESES[month]} ${year}</h2>
-    <div class="sub">${nombre}${cargo ? ' · ' + cargo : ''}${empresa ? ' · ' + empresa : ''}</div>
+    <div class="sub">${esc(nombre)}${cargo ? ' · ' + esc(cargo) : ''}${empresa ? ' · ' + esc(empresa) : ''}</div>
   </div>
   <div class="legend">
     <span><i class="swatch" style="background:#059669"></i> DÍA</span>
@@ -134,7 +140,7 @@ function buildPlanillaHtml(planilla: PlanillaMes, equipoNombre: string): string 
           return `<td style="color:${CELDA_COLOR[c]};background:${CELDA_COLOR[c]}22;font-weight:800">${c}</td>`
         })
         .join('')
-      return `<tr><td class="pl-nombre">${fila.nombre}</td>${celdas}</tr>`
+      return `<tr><td class="pl-nombre">${esc(fila.nombre)}</td>${celdas}</tr>`
     })
     .join('')
 
@@ -143,7 +149,7 @@ function buildPlanillaHtml(planilla: PlanillaMes, equipoNombre: string): string 
 <body>
   <div class="header">
     <h1>PLANILLA DE TURNOS</h1>
-    <h2>${MESES[planilla.month]} ${planilla.year}${equipoNombre ? ' — ' + equipoNombre : ''}</h2>
+    <h2>${MESES[planilla.month]} ${planilla.year}${equipoNombre ? ' — ' + esc(equipoNombre) : ''}</h2>
   </div>
   <div class="legend">
     <span><i class="swatch" style="background:${CELDA_COLOR.D}"></i> D = Día</span>

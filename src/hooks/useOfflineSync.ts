@@ -26,8 +26,15 @@ function addPendingOp(op: PendingOperation) {
   localStorage.setItem(PENDING_KEY, JSON.stringify(ops))
 }
 
-function clearPendingOps() {
-  localStorage.removeItem(PENDING_KEY)
+// Borra solo las operaciones que ya se sincronizaron. Las nuevas operaciones
+// encoladas mientras el upsert estaba en vuelo deben conservarse.
+function removePendingOps(ids: string[]) {
+  const restantes = getPendingOps().filter((op) => !ids.includes(op.id))
+  if (restantes.length) {
+    localStorage.setItem(PENDING_KEY, JSON.stringify(restantes))
+  } else {
+    localStorage.removeItem(PENDING_KEY)
+  }
 }
 
 export function useOfflineSync(userId: string | undefined) {
@@ -60,6 +67,7 @@ export function useOfflineSync(userId: string | undefined) {
 
     const pending = getPendingOps()
     if (pending.length === 0) return
+    const sincronizadas = pending.map((op) => op.id)
 
     // Re-sync local data to Supabase
     const local = loadLocalData()
@@ -80,7 +88,7 @@ export function useOfflineSync(userId: string | undefined) {
             console.error('Offline re-sync failed:', error)
             return
           }
-          clearPendingOps()
+          removePendingOps(sincronizadas)
           console.log('✅ Offline data re-synced to cloud')
         })
     }

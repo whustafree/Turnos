@@ -19,29 +19,21 @@ create or replace function public.cambiar_password_miembro(p_user_id uuid, p_nue
 returns boolean
 language plpgsql security definer set search_path = public
 as $$
-declare
-  v_es_owner boolean;
-  v_comparten boolean;
 begin
-  if p_nueva_password is null or length(p_nueva_password) < 6 then
-    raise exception 'La contraseña debe tener al menos 6 caracteres';
+  if p_nueva_password is null or length(p_nueva_password) < 12 then
+    raise exception 'La contraseña debe tener al menos 12 caracteres';
   end if;
 
-  -- Solo el dueño del equipo puede cambiar contraseñas, y solo de miembros de SU equipo.
-  select exists (
+  -- Seguridad: comprobar en UNA sola consulta que el llamador es dueño
+  -- del equipo al que pertenece el objetivo. Las comprobaciones separadas
+  -- permitían cambiar la contraseña de miembros de OTHER equipos (escalada).
+  if not exists (
     select 1
     from public.equipos e
-    where e.owner_user_id = auth.uid()
-  ) into v_es_owner;
-
-  select public.comparten_equipo(p_user_id, auth.uid()) into v_comparten;
-
-  if not v_es_owner then
-    raise exception 'Solo el dueño del equipo puede cambiar contraseñas';
-  end if;
-
-  if not v_comparten then
-    raise exception 'Ese usuario no pertenece a tu equipo';
+    join public.miembros_equipo m on m.equipo_id = e.id
+    where e.owner_user_id = auth.uid() and m.user_id = p_user_id
+  ) then
+    raise exception 'Solo el dueño del equipo de este usuario puede cambiar su contraseña';
   end if;
 
   -- Llama a la función admin nativa de GoTrue (requiere el sitio en versiones nuevas).
@@ -65,5 +57,6 @@ begin
   return true;
 end $$;
 
--- Accesible para usuarios autenticados (la app lo llama con supabase.rpc)
+-- Accesible SOLO para usuarios autenticados (nunca para anon/public)
+revoke execute on function public.cambiar_password_miembro(uuid, text) from public, anon;
 grant execute on function public.cambiar_password_miembro(uuid, text) to authenticated;

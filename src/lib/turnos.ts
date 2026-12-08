@@ -95,7 +95,7 @@ export function defaultPerfil(): LocalData['perfil'] {
 // ─── Normalizar perfil (migración a múltiples ciclos) ───
 export function normalizarPerfil(perfil: LocalData['perfil']): LocalData['perfil'] {
   const p = { ...perfil }
-  const patrones = Array.isArray(p.patrones) ? p.patrones : []
+  const patrones = Array.isArray(p.patrones) ? [...p.patrones] : []
   if (patrones.length === 0 && p.patronActual) {
     patrones.push(p.patronActual)
   }
@@ -512,6 +512,14 @@ export function exportarJSON(
 }
 
 // ─── Exportar datos como CSV ───
+// Evita que celdas que empiezan con = + - @ se ejecuten como fórmulas en Excel,
+// y duplica las comillas dentro de valores entre comillas.
+function csvCell(value: unknown): string {
+  const texto = String(value ?? '')
+  const seguro = /^[=+\-@]/.test(texto) ? `'${texto}` : texto
+  return `"${seguro.replace(/"/g, '""')}"`
+}
+
 export function exportarCSV(turnos: TurnosData, year: number): string {
   const lines: string[] = ['Fecha,Tipo,Estado,Detalle']
 
@@ -522,7 +530,7 @@ export function exportarCSV(turnos: TurnosData, year: number): string {
         const fecha = `${year}-${String(Number(m) + 1).padStart(2, '0')}-${String(Number(d)).padStart(2, '0')}`
         const detalle = data.turnos?.join(' | ') || ''
         lines.push(
-          `${fecha},${data.tipo},${data.estado || ''},"${detalle}"`
+          [fecha, data.tipo, data.estado || '', detalle].map(csvCell).join(',')
         )
       })
     })

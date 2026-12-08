@@ -12,11 +12,17 @@ export function useAuth() {
       window.location.hash.includes('type=recovery') ||
       window.location.hash.includes('type=RECOVERY')
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null)
-      setLoading(false)
-      if (esEnlaceRecuperacion) setPasswordRecovery(true)
-    })
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        setUser(session?.user ?? null)
+        if (esEnlaceRecuperacion) setPasswordRecovery(true)
+      })
+      .catch((error) => {
+        console.error('Error al obtener la sesión:', error)
+        setUser(null)
+      })
+      .finally(() => setLoading(false))
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null)
